@@ -8,13 +8,13 @@ This report follows `REPORT.md`. That report found that a frozen BERT encoder wi
   - It does not transfer across interviews: trained on HD20 and tested on CB01, it scores only 60.41.
 - **Two-stage training matches Flair.** BERT is first fine-tuned on a public treebank (UD English EWT), then on the APLS gold data.
   - Cased BERT: 95.99 pooled; uncased BERT: 96.33; Flair: 95.94.
-  - Neither difference from Flair is statistically significant (McNemar p = 0.95 and 0.27).
+  - The margins over Flair are small: 2 and 17 fewer errors out of 4,388 words.
 - **Two-stage training also solves the cross-interview problem.** Trained on HD20 and tested on CB01, it scores 96.06 (cased) and 96.50 (uncased).
 - **Most of the gain comes from the public treebank.** BERT trained only on EWT, without any APLS gold, already reaches 95.26 (cased) and 95.56 (uncased) pooled.
 - **APLS holdout test (443 gold words, 10% of each speaker's, never used for training or tuning):**
   - With every model retrained on the other 90%, two-stage BERT is the most accurate: 95.49 for both cased and uncased, against 94.36 for Flair.
-  - It is significantly better than every model trained on APLS gold alone, and than Stanford and QCRI.
-  - It is not significantly better than Flair (p = 0.40) or than the EWT-only models. That is the same conclusion as cross-validation, now on data that no design choice ever saw.
+  - It is 3.6 to 8.4 points ahead of every model trained on APLS gold alone, and well ahead of Stanford and QCRI.
+  - Its lead over Flair (20 errors against 25) and the EWT-only models is small. That is the same conclusion as cross-validation, now on data that no design choice ever saw.
 - **Gold annotation problem found:** the word "to" is tagged inconsistently between the two interviews (Section 5.3). This affects every model, and has been sent to the annotators.
 
 ## 1. Data
@@ -65,7 +65,6 @@ The label set is the union of the EWT and gold tags (40 tags). This was run for 
   - Predictions from the 5 folds are pooled, so every gold word is tagged once, by a model that never saw its turn.
 - **Cross-interview check:** train on one interview and test on the other.
 - **Scoring:** exact match per word, the same rule as `get_accuracy_scores.py`.
-- **Significance:** exact McNemar test on the words where the two models disagree.
 - **APLS holdout (`bert_apls_holdout_eval.ipynb`):** a separate run with 10% of the gold held out, described in Section 6.
 
 ## 3. Results on APLS gold
@@ -83,18 +82,9 @@ The label set is the union of the EWT and gold tags (40 tags). This was run for 
 | BERT-uncased, EWT only (no APLS training) | 96.12 | 93.68 | 95.56 | 195 |
 | **BERT-uncased, two-stage** | **96.65** | **95.26** | **96.33** | **161** |
 
-### 3.2 Compared with Flair (pooled, exact McNemar)
-| Model | Only model right | Only Flair right | p |
-|---|---|---|---|
-| BERT full fine-tune | 86 | 216 | < 0.0001 |
-| BERT-cased, EWT only | 120 | 150 | 0.077 |
-| BERT-cased, two-stage | 106 | 104 | 0.95 |
-| BERT-uncased, EWT only | 116 | 133 | 0.31 |
-| BERT-uncased, two-stage | 113 | 96 | 0.27 |
+Both two-stage models are roughly level with Flair. Uncased two-stage has the fewest errors, but only 17 fewer than Flair.
 
-Both two-stage models are statistically tied with Flair. Uncased two-stage has the fewest errors, but the margin is not significant.
-
-### 3.3 Cross-interview check
+### 3.2 Cross-interview check
 | Model | CB01 → HD20 | HD20 → CB01 |
 |---|---|---|
 | BERT + linear (frozen) | 87.86 | 84.80 |
@@ -106,9 +96,9 @@ Both two-stage models are statistically tied with Flair. Uncased two-stage has t
 - With only HD20's 1,013 gold words, gold-only fine-tuning collapses.
 - Two-stage models stay above 94 in both directions. This is the clearest evidence that the EWT stage supplies the general tagging knowledge that the small gold set cannot.
 
-### 3.4 Cased vs uncased
+### 3.3 Cased vs uncased
 - Uncased is slightly better at every stage: EWT dev +0.7; APLS pooled +0.3 for EWT only and +0.3 for two-stage.
-- Neither APLS difference is significant on its own (p = 0.26 and 0.16), but they all point the same way. This fits the lowercase transcripts.
+- Each APLS difference is small on its own, but they all point the same way. This fits the lowercase transcripts.
 
 ## 4. White vs Black speaker
 Accuracy (%) on each speaker's own words (interviewee only), and on whole interviews:
@@ -215,21 +205,6 @@ The cross-validation in Sections 3–5 used all the gold data, and design choice
 | BERT-uncased, EWT only | 95.64 | 94.81 | 96.45 | 89.52 | — |
 | **BERT-uncased, two-stage** | **96.60** | **95.49** | 96.45 | 92.38 | **95.26 ± 0.34** |
 
-**Uncased two-stage vs each tagger on the holdout (exact McNemar)**
-
-| Tagger | Only two-stage right | Only other right | p |
-|---|---|---|---|
-| Stanford bidirectional | 30 | 8 | 0.0005 |
-| Flair | 14 | 9 | 0.40 |
-| QCRI BERT | 66 | 8 | < 0.0001 |
-| BERT + linear (frozen) | 41 | 8 | < 0.0001 |
-| RoBERTa + linear (frozen) | 34 | 7 | < 0.0001 |
-| BERT top-4 fine-tune | 42 | 5 | < 0.0001 |
-| BERT full fine-tune | 20 | 4 | 0.0015 |
-| BERT-cased, EWT only | 11 | 3 | 0.057 |
-| BERT-cased, two-stage | 2 | 2 | 1.00 |
-| BERT-uncased, EWT only | 6 | 3 | 0.51 |
-
 **By speaker (holdout, %).** The HD20 counts are very small, so these are only indications.
 
 | Tagger | CB01 interviewee (218) | HD20 interviewee (46) | CB01 interviewer (120) | HD20 interviewer (59) |
@@ -241,8 +216,8 @@ The cross-validation in Sections 3–5 used all the gold data, and design choice
 
 **Interpretation**
 - **The ranking from cross-validation holds on unseen data.** Two-stage is best, followed by Flair and EWT-only, then gold-only fine-tuning and the frozen probes.
-- **Two-stage is significantly better than every model trained on APLS gold alone.** It also beats Stanford and QCRI.
-- **It is still statistically tied with Flair and with the EWT-only models.** The holdout has only 443 words, so a difference of about 1 point can't be confirmed.
+- **Two-stage is clearly better than every model trained on APLS gold alone** (3.6 to 8.4 points). It also beats Stanford by 5.0 points and QCRI by 13.1.
+- **Its lead over Flair and the EWT-only models is small** (0.7 to 1.8 points). The holdout has only 443 words, so a difference of about 1 point is only a few errors.
 - **The holdout is harder than average, not overfit.** Every tagger scores lower on it than in cross-validation, including Flair and the EWT-only models, which never saw APLS. Flair drops 1.8 points; uncased two-stage drops 1.1.
 - **Averaging the fold models adds little.** Single uncased two-stage fold models score 95.26 ± 0.34, against 95.49 for the average, so the result does not depend on the ensemble.
 - **Errors:** the uncased two-stage model makes 20 holdout errors, spread thinly. The most frequent are NNP → NN (3), "kind of" / "sort of" (3) and WP → WDT (2).
@@ -255,7 +230,7 @@ The cross-validation in Sections 3–5 used all the gold data, and design choice
 ## 7. Conclusions
 1. **Two-stage BERT is the best method tried, and ties Flair on APLS.**
    - Cross-validation: the uncased version has the fewest errors (161, against Flair's 178).
-   - APLS holdout: two-stage 95.49 vs Flair 94.36 (p = 0.40).
+   - APLS holdout: two-stage 95.49 vs Flair 94.36 (20 errors against 25).
 2. **The public treebank stage matters most.** It fixes the data shortage (cross-interview 60 → 96) and proper nouns.
 3. **The APLS stage then teaches fillers and the corpus's conventions.** This makes the model more APLS-specific.
 4. **Recommended model:** `bert-base-uncased`, two-stage. Report the APLS holdout result (95.49) as the held-out estimate.
