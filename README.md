@@ -8,10 +8,15 @@ This project compares part-of-speech taggers on hand-checked tags from two socio
   - two-stage BERT (cased and uncased): fine-tuned on UD English EWT, then on the APLS gold
 - **Holdout test:** 10% of each speaker's APLS gold words, held out while every non-LLM model is retrained on the other 90%.
 - **Results, method and error analysis:**
-  - **[REPORT.md](BERT_finetuning_methods/REPORT.md):** baselines and frozen linear probes
-  - **[report_bert_finetune.md](BERT_finetuning_methods/report_bert_finetune.md):** fine-tuned and two-stage BERT, the speaker comparison, and the APLS holdout
+  - **[REPORT.md](REPORT.md):** baselines and frozen linear probes
+  - **[report_bert_finetune.md](report_bert_finetune.md):** fine-tuned and two-stage BERT, the speaker comparison, and the APLS holdout
 
+## Data availability
 
+To comply with the [APLS Terms of Use][https://djvill.github.io/APLS/doc/terms], the words in the `*interview1_with_*.csv` files have been replaced with anonymous keys (the `word_id` column, e.g. `CB01_00042`). The tags and all other columns are unchanged.
+If you would like a copy of the gold data (the key file `apls_word_key.csv`), please contact via email hsc77@pitt.edu.
+With the key file one level above this folder, run `python apls_tokens.py restore` to put the `token` column back before using the notebooks and scripts (`python apls_tokens.py restore --key PATH` if it is elsewhere).
+Please do not commit or publicly share the restored files or the key file.
 
 ## How to run
 1. **Notebooks.** These need a GPU.
